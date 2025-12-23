@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Contas e Gastos</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="app-header">
+<h1>Controle de Contas e Gastos</h1>
+<div class="top-actions">
+<label for="mesSelecionado">Mês:</label>
+<input type="month" id="mesSelecionado">
+<label for="pessoaSelecionada">Pessoa:</label>
+<select id="pessoaSelecionada"><option value="">Todas</option></select>
+<span id="usuarioInfo">Usuário: venicius</span>
+<button id="btnLogout">Sair</button>
+</div>
+<div id="loginOverlay">
+<div class="login-card">
+<h2 id="loginTitle">Login</h2>
+<div class="form-row">
+<label>Usuário</label>
+<input type="text" id="loginUsuario" autocomplete="username">
+ </div>
+<div class="form-row">
+<label>Senha</label>
+<input type="password" id="loginSenha" autocomplete="current-password">
+ </div>
+<button id="btnLogin">Entrar</button>
+<div id="loginMsg" class="muted"></div>
+</div>
+</div>
+
+<main class="container">
+<section class="resumo">
+<div class="card">
+<div class="card-title">Total Parcelas</div>
+<div id="totalParcelas" class="card-value">R$ 0,00</div>
+</div>
+<div class="card">
+<div class="card-title">Saldo Conta (venicius)</div>
+<div id="saldoConta" class="card-value">R$ 0,00</div>
+</div>
+<div class="card">
+<div class="card-title">Total À Vista</div>
+<div id="totalAvista" class="card-value">R$ 0,00</div>
+</div>
+<div class="card">
+<div class="card-title">Total Geral</div>
+<div id="totalGeral" class="card-value">R$ 0,00</div>
+</div>
+</section>
+
+<section class="forms">
+<div class="form-card">
+<h3>Adicionar compra parcelada</h3>
+<form id="formParcelada">
+<div class="form-row">
+<label>Descrição</label>
+<input type="text" id="pDescricao" required>
+</div>
+<div class="form-row">
+<label>Pessoa responsável</label>
+<input type="text" id="pPessoa" placeholder="ex: João" required>
+</div>
+<div class="form-row">
+<label>Data da compra</label>
+<input type="date" id="pData" required>
+</div>
+<div class="form-row">
+<label>Valor total</label>
+<input type="number" id="pValorTotal" step="0.01" min="0" required>
+</div>
+<div class="form-row">
+<label>Quantidade de parcelas</label>
+<input type="number" id="pParcelas" min="1" required>
+</div>
+<div class="form-row">
+<label>Marcar como à vista</label>
+<input type="checkbox" id="pAvista">
+</div>
+<div class="form-row" id="pTipoPagamentoBox">
+<label>Tipo de pagamento</label>
+<select id="pTipoPagamento">
+<option value="pix">PIX</option>
+<option value="debito">Débito</option>
+<option value="dinheiro">Dinheiro</option>
+<option value="cartao">Cartão</option>
+</select>
+</div>
+<div class="form-row">
+<label>Dia de pagamento (opcional)</label>
+<input type="number" id="pDiaPagamento" min="1" max="31" placeholder="ex: 10">
+</div>
+<button type="submit">Adicionar</button>
+</form>
+</div>
+
+<div class="form-card">
+<h3>Adicionar pagamento à vista</h3>
+<form id="formAvista">
+<div class="form-row">
+<label>Descrição</label>
+<input type="text" id="aDescricao" required>
+</div>
+<div class="form-row">
+<label>Pessoa responsável</label>
+<input type="text" id="aPessoa" placeholder="ex: Maria" required>
+</div>
+<div class="form-row">
+<label>Data</label>
+<input type="date" id="aData" required>
+</div>
+<div class="form-row">
+<label>Valor</label>
+<input type="number" id="aValor" step="0.01" min="0" required>
+</div>
+<div class="form-row">
+<label>Tipo de pagamento</label>
+<select id="aTipoPagamento">
+<option value="pix">PIX</option>
+<option value="debito">Débito</option>
+<option value="dinheiro">Dinheiro</option>
+<option value="cartao">Cartão</option>
+</select>
+</div>
+<button type="submit">Adicionar</button>
+</form>
+</div>
+</section>
+
+<section class="grid">
+<div class="panel">
+<h2>Parcelas do mês</h2>
+<table class="tabela" id="tabelaParcelas">
+<thead>
+<tr>
+<th>Pessoa</th>
+<th>Descrição</th>
+<th>Parcela</th>
+<th>Valor da parcela</th>
+<th>Compra</th>
+<th>Fim</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="panel">
+<h2>Pagamentos à vista do mês</h2>
+<table class="tabela" id="tabelaAvista">
+<thead>
+<tr>
+<th>Pessoa</th>
+<th>Descrição</th>
+<th>Valor</th>
+<th>Data</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+
+<section class="grid">
+<div class="panel">
+<h2>Fechamento de fatura</h2>
+<div class="filters">
+<label for="tipoFatura">Tipo:</label>
+<select id="tipoFatura">
+<option value="fechamento">Fechamento por dia</option>
+<option value="intervalo">Intervalo personalizado</option>
+</select>
+<label for="diaFechamento">Dia de fechamento:</label>
+<input type="number" id="diaFechamento" min="1" max="31" value="10">
+<label for="fPessoaFatura">Pessoa:</label>
+<select id="fPessoaFatura"><option value="">Todos</option></select>
+<button id="btnGerarFatura">Gerar fatura</button>
+<button id="btnFaturaPDF">Gerar PDF</button>
+</div>
+<div class="filters" id="intervaloBox">
+<label for="dataInicioFatura">Início:</label>
+<input type="date" id="dataInicioFatura">
+<label for="dataFimFatura">Fim:</label>
+<input type="date" id="dataFimFatura">
+</div>
+<table class="tabela" id="tabelaFatura">
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Pessoa</th>
+<th>Descrição</th>
+<th>Parcela</th>
+<th>Valor</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody></tbody>
+<tfoot>
+<tr>
+<td colspan="4">Total da fatura</td>
+<td id="faturaTotal">R$ 0,00</td>
+<td></td>
+</tr>
+</tfoot>
+</table>
+<div id="faturaPeriodo" class="muted"></div>
+</div>
+<div class="panel">
+<h2>Saldo e Salários</h2>
+<div class="filters" style="display: flex; gap: 16px;">
+<div>
+<label for="salario">Salário</label>
+<input type="number" id="salario" step="0.01" min="0">
+<button id="btnAdicionarSalario">Adicionar Salário</button>
+</div>
+<div>
+<label for="saldoInicial">Saldo Inicial do Mês</label>
+<input type="number" id="saldoInicial" step="0.01">
+<button id="btnDefinirSaldoInicial">Definir Saldo Inicial</button>
+<div id="contaResumo" class="muted"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="panel" style="margin-top:16px;">
+<h2>Gráfico de Gastos</h2>
+<canvas id="gastosChart" width="10px" height="5px" style="max-width:100%;height:auto;"></canvas>
+</section>
+
+<div id="printArea"></div>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
